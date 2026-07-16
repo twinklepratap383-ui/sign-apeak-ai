@@ -1,0 +1,6 @@
+{
+  "name": "SignSpeak AI",
+  "description": "Translate sign language into speech and text instantly using real-time computer vision, AI sentence correction, and an interactive learning suite.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
