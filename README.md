@@ -138,6 +138,22 @@ Uses Google Gemini-3.5-Flash to correct raw, capital letter tokens string queues
 
 ---
 
+### `POST /api/voice`
+Synthesizes written text inputs into realistic regional spoken voice audio streams using **Gnani AI Voice API**, with automatic client-side local SpeechSynthesis fallback.
+
+* **Request Body:**
+  ```json
+  {
+    "text": "Hello, I would like some water please.",
+    "language": "en-IN",
+    "voice": "female"
+  }
+  ```
+* **Success Response:**
+  Binary audio stream payload (`audio/mpeg`, `audio/wav`, or corresponding binary MIME content) or base64 JSON payload automatically decoded and played back.
+
+---
+
 ### `GET /api/history`
 Retrieves stored in-memory translation records.
 * **Response:**

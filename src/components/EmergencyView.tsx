@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Accessibility, Volume2, AlertTriangle, HelpCircle, Phone, Heart, ShieldAlert } from "lucide-react";
 import { EmergencyPhrase } from "../types";
+import { speakText } from "../utils/speechHelper";
 
 export default function EmergencyView() {
   const [fontSize, setFontSize] = useState<"standard" | "large" | "extra">("large");
@@ -16,9 +17,7 @@ export default function EmergencyView() {
   ];
 
   const triggerEmergencySpeech = (phrase: EmergencyPhrase) => {
-    const utterance = new SpeechSynthesisUtterance(phrase.speechText);
-    utterance.rate = 0.9; // clear, comfortable pace for clarity
-    window.speechSynthesis.speak(utterance);
+    speakText(phrase.speechText, { rate: 0.9 });
   };
 
   return (

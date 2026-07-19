@@ -19,6 +19,7 @@ import {
   Zap
 } from "lucide-react";
 import { TranslationSession } from "../types";
+import { speakText } from "../utils/speechHelper";
 import { 
   extractHandData, 
   calculateInterHandFeatures, 
@@ -1026,8 +1027,7 @@ export default function LiveTranslatorView({ onSaveSession }: LiveTranslatorView
         setCorrectedText(data.correctedText);
         
         if (!speechMuted) {
-          const utterance = new SpeechSynthesisUtterance(data.correctedText);
-          window.speechSynthesis.speak(utterance);
+          speakText(data.correctedText);
         }
       }
     } catch (e) {

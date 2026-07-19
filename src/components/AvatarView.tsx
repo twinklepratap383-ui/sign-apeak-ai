@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Play, Sparkles, Volume2, User, RefreshCw, Layers } from "lucide-react";
+import { speakText } from "../utils/speechHelper";
 
 export default function AvatarView() {
   const [inputText, setInputText] = useState("WELCOME");
@@ -89,9 +90,8 @@ export default function AvatarView() {
     if (!inputText.trim()) return;
     setIsPlaying(true);
     
-    // Vocal vocalizer triggers standard audio context synthesis
-    const utterance = new SpeechSynthesisUtterance(inputText);
-    window.speechSynthesis.speak(utterance);
+    // Vocal vocalizer triggers robust Gnani TTS audio context synthesis
+    speakText(inputText);
   };
 
   return (

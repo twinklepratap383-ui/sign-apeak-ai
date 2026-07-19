@@ -3,6 +3,7 @@ import path from "path";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
+import { synthesizeSpeech } from "./src/utils/gnani";
 
 dotenv.config();
 
@@ -46,6 +47,31 @@ function getGeminiClient(): GoogleGenAI | null {
 // REST Endpoints
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "SignSpeak AI Backend" });
+});
+
+app.post("/api/voice", async (req, res) => {
+  const { text, language, voice } = req.body;
+  if (!text || typeof text !== "string" || text.trim() === "") {
+    res.status(400).json({ error: "Text parameter is required and must be a string." });
+    return;
+  }
+
+  try {
+    const response = await synthesizeSpeech({
+      text,
+      language: language || "en-IN",
+      voice: voice || "female"
+    });
+
+    res.setHeader("Content-Type", response.contentType);
+    res.send(response.audioBuffer);
+  } catch (err: any) {
+    console.error("Gnani voice synthesis backend error:", err);
+    res.status(500).json({ 
+      error: "Failed to synthesize speech via Gnani AI", 
+      details: err?.message || err 
+    });
+  }
 });
 
 app.get("/api/history", (req, res) => {

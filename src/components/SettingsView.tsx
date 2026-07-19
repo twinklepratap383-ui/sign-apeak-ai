@@ -1,14 +1,30 @@
 import React, { useState, useEffect } from "react";
-import { Settings, Volume2, ShieldCheck, Camera, Bell, Check } from "lucide-react";
+import { Settings, Volume2, ShieldCheck, Camera, Bell, Check, Sparkles } from "lucide-react";
 import { VoiceOption } from "../types";
+import { getSpeechSettings, setSpeechSettings, speakText } from "../utils/speechHelper";
 
 export default function SettingsView() {
-  const [volume, setVolume] = useState(80);
-  const [speed, setSpeed] = useState(1);
+  const initialSettings = getSpeechSettings();
+  const [volume, setVolume] = useState(initialSettings.volume * 100);
+  const [speed, setSpeed] = useState(initialSettings.rate);
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoice, setSelectedVoice] = useState("");
   const [confidenceThreshold, setConfidenceThreshold] = useState(85);
   const [modelType, setModelType] = useState("gemini-3.5-flash");
+
+  const [useGnani, setUseGnani] = useState(initialSettings.useGnani);
+  const [gnaniLang, setGnaniLang] = useState(initialSettings.language);
+  const [gnaniVoice, setGnaniVoice] = useState(initialSettings.voice);
+
+  useEffect(() => {
+    setSpeechSettings({
+      volume: volume / 100,
+      rate: speed,
+      useGnani,
+      language: gnaniLang,
+      voice: gnaniVoice
+    });
+  }, [volume, speed, useGnani, gnaniLang, gnaniVoice]);
 
   useEffect(() => {
     // Populate browser speech synthesis voices natively so they fit target selections
@@ -26,14 +42,12 @@ export default function SettingsView() {
   }, []);
 
   const handleTestVolume = () => {
-    const utterance = new SpeechSynthesisUtterance("SignSpeak system voice testing.");
-    if (selectedVoice) {
-      const matched = window.speechSynthesis.getVoices().find(v => v.name === selectedVoice);
-      if (matched) utterance.voice = matched;
-    }
-    utterance.volume = volume / 100;
-    utterance.rate = speed;
-    window.speechSynthesis.speak(utterance);
+    speakText("SignSpeak voice synthesis check. Welcome aboard.", {
+      language: gnaniLang,
+      voice: gnaniVoice,
+      volume: volume / 100,
+      rate: speed
+    });
   };
 
   return (
@@ -49,13 +63,87 @@ export default function SettingsView() {
         
         {/* Left Card: TTS Vocalizer settings */}
         <div className="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-6">
-          <h3 className="text-sm font-semibold text-slate-300 font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-            <Volume2 className="w-5 h-5 text-cyan-400" />
-            Speech Vocal Synthesis Settings
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-300 font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+              <Volume2 className="w-5 h-5 text-cyan-400" />
+              Speech Vocal Synthesis Settings
+            </h3>
+            <span className="text-[10px] bg-cyan-950 text-cyan-400 px-2 py-0.5 border border-cyan-800/40 rounded font-mono font-bold flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-cyan-400 animate-pulse" />
+              GNANI POWERED
+            </span>
+          </div>
 
           <div className="space-y-4">
             
+            {/* Toggle between Gnani AI and Native SpeechSynthesis */}
+            <div className="flex items-center justify-between p-3 bg-slate-950 border border-slate-850 rounded-lg">
+              <div>
+                <p className="text-xs font-bold text-slate-200">Gnani AI Voice Synthesis</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">Ultra-realistic, low-latency regional speech voices.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUseGnani(!useGnani)}
+                className={`px-3 py-1 rounded text-[10px] font-mono font-bold transition cursor-pointer ${
+                  useGnani 
+                    ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30" 
+                    : "bg-slate-900 text-slate-400 border border-slate-800"
+                }`}
+              >
+                {useGnani ? "ENABLED" : "NATIVE ONLY"}
+              </button>
+            </div>
+
+            {useGnani ? (
+              <>
+                {/* Gnani Language Selection */}
+                <div className="space-y-2 animate-fade-in">
+                  <label className="text-xs font-mono text-slate-400">Speech Language Locale</label>
+                  <select
+                    value={gnaniLang}
+                    onChange={(e) => setGnaniLang(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-850 p-2.5 rounded-lg text-xs text-white"
+                  >
+                    <option value="en-IN">English (India - en-IN)</option>
+                    <option value="hi-IN">Hindi (India - hi-IN)</option>
+                    <option value="pa-IN">Punjabi (India - pa-IN)</option>
+                  </select>
+                </div>
+
+                {/* Gnani Voice Gender Selection */}
+                <div className="space-y-2 animate-fade-in">
+                  <label className="text-xs font-mono text-slate-400">Vocalist Gender Accent</label>
+                  <select
+                    value={gnaniVoice}
+                    onChange={(e) => setGnaniVoice(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-850 p-2.5 rounded-lg text-xs text-white"
+                  >
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                  </select>
+                </div>
+              </>
+            ) : (
+              /* Selected system voice option dropdown for native TTS */
+              <div className="space-y-2 animate-fade-in">
+                <label className="text-xs font-mono text-slate-400">Available Synthesizer Voice option</label>
+                <select
+                  value={selectedVoice}
+                  onChange={(e) => setSelectedVoice(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-850 p-2.5 rounded-lg text-xs text-white"
+                >
+                  {voices.length === 0 ? (
+                    <option>System Default Voice</option>
+                  ) : (
+                    voices.slice(0, 15).map(v => (
+                      <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
+                    ))
+                  )}
+                </select>
+              </div>
+            )}
+
             {/* Volume slider */}
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-mono text-slate-450">
@@ -87,24 +175,6 @@ export default function SettingsView() {
                 onChange={(e) => setSpeed(Number(e.target.value))}
                 className="w-full bg-slate-950 h-1.5 rounded-full accent-cyan-400 cursor-pointer"
               />
-            </div>
-
-            {/* Selected system voice option dropdown */}
-            <div className="space-y-2">
-              <label className="text-xs font-mono text-slate-400">Available Synthesizer Voice option</label>
-              <select
-                value={selectedVoice}
-                onChange={(e) => setSelectedVoice(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-850 p-2.5 rounded-lg text-xs text-white"
-              >
-                {voices.length === 0 ? (
-                  <option>System Default Voice</option>
-                ) : (
-                  voices.slice(0, 15).map(v => (
-                    <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
-                  ))
-                )}
-              </select>
             </div>
 
           </div>
